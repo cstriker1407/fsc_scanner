@@ -5,7 +5,7 @@
         <span class="logo-icon">🔐</span>
         <div class="logo-info" @click="router.push('/about')" style="cursor:pointer">
           <span class="logo-text">FSC Scanner</span>
-          <span class="logo-version">v1.0.6</span>
+          <span class="logo-version">v1.0.7</span>
         </div>
         <button class="lang-btn" @click="toggleLang" :title="lang === 'zh' ? 'Switch to English' : '切换中文'">
           {{ lang === 'zh' ? 'EN' : '中' }}

@@ -4,7 +4,7 @@ echo  FSC Scanner - Start Container (Windows)
 echo ============================================
 
 set IMAGE_NAME=fsc-scanner
-set IMAGE_TAG=1.0.6
+set IMAGE_TAG=1.0.7
 set CONTAINER_NAME=fsc-scanner
 set PORT=8080
 set DATA_DIR=%CD%\data

@@ -2,11 +2,11 @@
 set -e
 
 echo "============================================"
-echo " FSC Scanner v1.0.6 - Build (Linux/macOS)"
+echo " FSC Scanner v1.0.7 - Build (Linux/macOS)"
 echo "============================================"
 
 IMAGE_NAME="fsc-scanner"
-IMAGE_TAG="1.0.6"
+IMAGE_TAG="1.0.7"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 

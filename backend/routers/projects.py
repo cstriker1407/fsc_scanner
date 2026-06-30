@@ -108,6 +108,26 @@ async def delete_project(project_id: int, db=Depends(get_db)):
         if not await cur.fetchone():
             raise HTTPException(status_code=404, detail="Project not found")
 
+    # Block delete while any scan is running
+    async with db.execute(
+        """SELECT COUNT(*) FROM code_scans cs
+           JOIN code_artifacts ca ON cs.artifact_id = ca.id
+           JOIN project_versions pv ON ca.version_id = pv.id
+           WHERE pv.project_id = ? AND cs.status IN ('running', 'pending')""",
+        (project_id,),
+    ) as cur:
+        if (await cur.fetchone())[0] > 0:
+            raise HTTPException(status_code=409, detail="扫描进行中，无法删除项目")
+    async with db.execute(
+        """SELECT COUNT(*) FROM firmware_scans fs
+           JOIN firmware_artifacts fa ON fs.artifact_id = fa.id
+           JOIN project_versions pv ON fa.version_id = pv.id
+           WHERE pv.project_id = ? AND fs.status IN ('running', 'pending')""",
+        (project_id,),
+    ) as cur:
+        if (await cur.fetchone())[0] > 0:
+            raise HTTPException(status_code=409, detail="扫描进行中，无法删除项目")
+
     # Collect version IDs before cascade wipes them
     async with db.execute(
         "SELECT id FROM project_versions WHERE project_id=?", (project_id,)

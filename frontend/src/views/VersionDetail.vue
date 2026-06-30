@@ -5,7 +5,7 @@
         <div>
           <el-breadcrumb separator="/">
             <el-breadcrumb-item :to="{ path: '/projects' }">{{ t('projects') }}</el-breadcrumb-item>
-            <el-breadcrumb-item :to="{ path: `/projects/${version.project_id}` }">{{ t('project') }}</el-breadcrumb-item>
+            <el-breadcrumb-item :to="{ path: `/projects/${version.project_id}` }">{{ version.project_name || t('project') }}</el-breadcrumb-item>
             <el-breadcrumb-item>{{ version.version_name }}</el-breadcrumb-item>
           </el-breadcrumb>
           <h1 class="page-title">{{ version.version_name }}</h1>
@@ -161,7 +161,7 @@
                 <div style="font-size:12px;color:#999;margin-top:4px">{{ t('uploadingFw') }}</div>
               </div>
               <div v-if="hasAnyFwScanning && !uploadingFirmware" style="font-size:12px;color:#e6a817;margin-top:8px;padding:8px;background:#fffbe6;border-radius:4px">
-                {{ t('scanAlreadyRunning') }}，{{ t('uploading') }}{{ t('disabled') || '已禁用' }}
+                {{ t('scanAlreadyRunning') }}，{{ t('uploadPausedDuringScan') }}
               </div>
             </div>
 
@@ -282,6 +282,7 @@ const activeFwLogMap = ref({})  // { artifact_id: log_text }
 const codeLogEl = ref(null)
 
 let pollTimers = []
+const pollingScans = new Set()   // guards against duplicate poll timers per scan
 
 const hasCode = computed(() => version.value?.code_artifacts?.length > 0)
 const hasFirmware = computed(() => version.value?.firmware_artifacts?.length > 0)
@@ -404,6 +405,9 @@ const startCodeScan = async () => {
 }
 
 const pollCodeScan = (scanId) => {
+  const key = `code_${scanId}`
+  if (pollingScans.has(key)) return
+  pollingScans.add(key)
   activeCodeScanId.value = scanId
   const t2 = setInterval(async () => {
     try {
@@ -414,12 +418,13 @@ const pollCodeScan = (scanId) => {
       if (data.status !== 'running' && data.status !== 'pending') {
         clearInterval(t2)
         pullTimers.delete(t2)
+        pollingScans.delete(key)
         await load()
         activeCodeScanId.value = null
         if (data.status === 'done') ElMessage.success(`${t('scanComplete')} #${scanId}: ${data.total_findings} ${t('findings')}`)
         else ElMessage.error(`${t('scanFailed')} #${scanId}`)
       }
-    } catch { clearInterval(t2); pullTimers.delete(t2) }
+    } catch { clearInterval(t2); pullTimers.delete(t2); pollingScans.delete(key) }
   }, 2000)
   pullTimers.add(t2)
 }
@@ -477,6 +482,9 @@ const startFirmwareScan = async (artifactId) => {
 }
 
 const pollFwScan = (scanId, artifactId) => {
+  const key = `fw_${scanId}`
+  if (pollingScans.has(key)) return
+  pollingScans.add(key)
   const t2 = setInterval(async () => {
     try {
       const { data } = await firmwareScansApi.status(scanId)
@@ -484,12 +492,13 @@ const pollFwScan = (scanId, artifactId) => {
       if (data.status !== 'running' && data.status !== 'pending') {
         clearInterval(t2)
         pullTimers.delete(t2)
+        pollingScans.delete(key)
         delete activeFwLogMap.value[artifactId]
         await load()
         if (data.status === 'done') ElMessage.success(`${t('scanComplete')} #${scanId}: ${data.total_findings} ${t('findings')}`)
         else ElMessage.error(`${t('scanFailed')} #${scanId}`)
       }
-    } catch { clearInterval(t2); pullTimers.delete(t2) }
+    } catch { clearInterval(t2); pullTimers.delete(t2); pollingScans.delete(key) }
   }, 2000)
   pullTimers.add(t2)
 }
@@ -517,7 +526,7 @@ const openReport = (type, scanId) => {
 const pullTimers = new Set()
 
 onMounted(load)
-onUnmounted(() => { pullTimers.forEach(clearInterval); pullTimers.clear() })
+onUnmounted(() => { pullTimers.forEach(clearInterval); pullTimers.clear(); pollingScans.clear() })
 </script>
 
 <style scoped>

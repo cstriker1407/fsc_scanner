@@ -37,7 +37,11 @@ async def create_version(project_id: int, body: VersionCreate, db=Depends(get_db
 @router.get("/versions/{version_id}")
 async def get_version(version_id: int, db=Depends(get_db)):
     async with db.execute(
-        "SELECT * FROM project_versions WHERE id=?", (version_id,)
+        """SELECT pv.*, p.name as project_name
+           FROM project_versions pv
+           JOIN projects p ON pv.project_id = p.id
+           WHERE pv.id=?""",
+        (version_id,),
     ) as cur:
         row = await cur.fetchone()
     if not row:
@@ -109,5 +113,24 @@ async def delete_version(version_id: int, db=Depends(get_db)):
     async with db.execute("SELECT id FROM project_versions WHERE id=?", (version_id,)) as cur:
         if not await cur.fetchone():
             raise HTTPException(status_code=404, detail="Version not found")
+
+    # Block delete while any scan is running
+    async with db.execute(
+        """SELECT COUNT(*) FROM code_scans cs
+           JOIN code_artifacts ca ON cs.artifact_id = ca.id
+           WHERE ca.version_id = ? AND cs.status IN ('running', 'pending')""",
+        (version_id,),
+    ) as cur:
+        if (await cur.fetchone())[0] > 0:
+            raise HTTPException(status_code=409, detail="扫描进行中，无法删除版本")
+    async with db.execute(
+        """SELECT COUNT(*) FROM firmware_scans fs
+           JOIN firmware_artifacts fa ON fs.artifact_id = fa.id
+           WHERE fa.version_id = ? AND fs.status IN ('running', 'pending')""",
+        (version_id,),
+    ) as cur:
+        if (await cur.fetchone())[0] > 0:
+            raise HTTPException(status_code=409, detail="扫描进行中，无法删除版本")
+
     await db.execute("DELETE FROM project_versions WHERE id=?", (version_id,))
     await db.commit()

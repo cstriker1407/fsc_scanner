@@ -49,6 +49,7 @@ export const messages = {
     toolType: '工具类型', parameters: '参数',
     // Scan robustness
     scanAlreadyRunning: '扫描正在进行中，请等待完成',
+    uploadPausedDuringScan: '文件上传已暂停',
     cannotDeleteWhileScanning: '扫描进行中，无法删除',
     // Messages
     projectCreated: '项目已创建', projectUpdated: '项目已更新',
@@ -121,6 +122,7 @@ export const messages = {
     presetSaved: 'Preset saved', presetDeleted: 'Preset deleted',
     rulesetSaved: 'Ruleset saved', rulesetDeleted: 'Ruleset deleted',
     scanAlreadyRunning: 'Scan already in progress, please wait',
+    uploadPausedDuringScan: 'File upload paused during scan',
     cannotDeleteWhileScanning: 'Cannot delete while scanning',
     confirmDeleteProject: 'Delete project? All versions and scan data will be lost.',
     confirmDeleteVersion: 'Delete version? All scan data will be lost.',

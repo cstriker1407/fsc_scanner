@@ -1,11 +1,9 @@
 # FSC Scanner
 
-**Firmware & Source Code Security Scanner for ISO/SAE 21434**
-
 > 面向汽车行业 ISO/SAE 21434 合规的固件和源代码安全扫描平台  
 > An open-source security scanning platform for automotive cybersecurity compliance (ISO/SAE 21434)
 
-[![Version](https://img.shields.io/badge/version-1.0.6-blue.svg)](#版本历史--changelog)
+[![Version](https://img.shields.io/badge/version-1.0.7-blue.svg)](#版本历史--changelog)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker)](https://www.docker.com/)
 
@@ -73,7 +71,7 @@ PORT=9090 ./scripts/linux/run.sh
 
 ## 使用流程 / Workflow
 
-```
+```text
 创建项目 → 添加版本 → 上传源代码或固件 → 开始扫描 → 查看报告
 ```
 
@@ -89,7 +87,7 @@ PORT=9090 ./scripts/linux/run.sh
 
 所有数据保存在 Docker Volume 挂载目录 `/data` 中：
 
-```
+```text
 /data/
 ├── fsc.db            # SQLite 数据库（项目、扫描记录、发现项）
 ├── uploads/          # 上传的源代码和固件原始文件
@@ -106,7 +104,8 @@ PORT=9090 ./scripts/linux/run.sh
 
 | 版本 | 主要更新 |
 | --- | --- |
-| **v1.0.6** | 报告重设计（正式审计文档风格）；项目删除同步清理本地文件；zip slip 安全修复 |
+| **v1.0.7** | 多项 Bug 修复（面包屑、重复 toast、disabled 文字）；删除保护；固件报告样式对齐代码报告；TECHNICAL.md 完善 |
+| v1.0.6 | 报告重设计（正式审计文档风格）；项目删除同步清理本地文件；zip slip 安全修复 |
 | v1.0.5 | 大固件扫描优化（--length 限制 + 独立超时）；代码上传增量模式；固件多文件批量上传 |
 | v1.0.4 | 多固件独立扫描；全部扫描按钮；实时进度日志 |
 | v1.0.3 | 修复 flawfinder CSV 列名 Bug；修复 detect-secrets 目录扫描 Bug |

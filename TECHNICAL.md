@@ -371,7 +371,7 @@ Vue Router 使用 hash 模式，SPA 由 FastAPI 的 spa_fallback 路由兜底。
 | `VersionDetail.vue` | `/versions/:id` | 版本详情；代码/固件文件上传；目录树预览；启动扫描；查看报告 |
 | `RulesetManager.vue` | `/rulesets` | MISRA 规则集列表；创建、上传、编辑、删除规则集 |
 | `ToolPresetManager.vue` | `/tool-presets` | 工具参数预设管理；按工具类型分组展示；创建、编辑、删除 |
-| `About.vue` | `/about` | 版本号（v1.0.6）；功能特性说明；版本更新日志 |
+| `About.vue` | `/about` | 版本号（v1.0.7）；功能特性说明；版本更新日志 |
 
 ---
 
@@ -524,11 +524,11 @@ cd frontend && npm install && npm run build
 # 输出 → backend/static/
 
 # 2. 构建 Docker 镜像（同时打版本号和 latest 标签）
-docker build -t fsc-scanner:1.0.6 -t fsc-scanner:latest .
+docker build -t fsc-scanner:1.0.7 -t fsc-scanner:latest .
 
 # 3. 推送到私有镜像仓库
-docker tag fsc-scanner:1.0.6 <registry>/fsc-scanner:1.0.6
-docker push <registry>/fsc-scanner:1.0.6
+docker tag fsc-scanner:1.0.7 <registry>/fsc-scanner:1.0.7
+docker push <registry>/fsc-scanner:1.0.7
 ```
 
 ---

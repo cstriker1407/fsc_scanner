@@ -143,7 +143,7 @@ import { useI18n } from '../i18n.js'
 
 const { lang } = useI18n()
 
-const CURRENT_VERSION = '1.0.6'
+const CURRENT_VERSION = '1.0.7'
 
 const tools = [
   { name: 'cppcheck',        zh: 'C/C++ 代码静态分析，内置 MISRA C 2012 插件',      en: 'C/C++ static analysis with MISRA C 2012 addon' },
@@ -156,6 +156,26 @@ const tools = [
 ]
 
 const changelog = [
+  {
+    version: '1.0.7',
+    date: '2025-06',
+    zh: [
+      '修复版本详情页面包屑显示固定文字"项目"，现在正确显示实际项目名称',
+      '修复固件扫描进行时上传区域提示文字乱码（"disabled"）问题',
+      '修复扫描完成后重复弹出 toast 通知的问题（pollingScans 去重守卫）',
+      '项目/版本删除前检查是否有正在运行的扫描，防止误操作（后端 409 保护）',
+      '固件分析报告：页面宽度、表头冻结、回顶部按钮与代码报告样式统一',
+      '完善 TECHNICAL.md 技术文档（完整数据库字段表、API 路由总览、前端页面说明）',
+    ],
+    en: [
+      'Fixed breadcrumb in version detail showing literal "Project" instead of actual project name',
+      'Fixed garbled upload-disabled notice text ("disabled") during firmware scan',
+      'Fixed duplicate toast notifications on scan completion via pollingScans dedup guard',
+      'Backend 409 protection: block project/version deletion while scans are running',
+      'Firmware report: page width, sticky header, back-to-top button now consistent with code report',
+      'Expanded TECHNICAL.md with full DB field tables, API routes, and frontend page reference',
+    ],
+  },
   {
     version: '1.0.6',
     date: '2025-06',

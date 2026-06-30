@@ -1,10 +1,10 @@
 @echo off
 echo ============================================
-echo  FSC Scanner v1.0.6 - Build (Windows)
+echo  FSC Scanner v1.0.7 - Build (Windows)
 echo ============================================
 
 set IMAGE_NAME=fsc-scanner
-set IMAGE_TAG=1.0.6
+set IMAGE_TAG=1.0.7
 
 echo [1/3] Checking Node.js...
 where node >nul 2>&1

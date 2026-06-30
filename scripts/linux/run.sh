@@ -6,7 +6,7 @@ echo " FSC Scanner - Start Container (Linux)"
 echo "============================================"
 
 IMAGE_NAME="fsc-scanner"
-IMAGE_TAG="${IMAGE_TAG:-1.0.6}"
+IMAGE_TAG="${IMAGE_TAG:-1.0.7}"
 CONTAINER_NAME="fsc-scanner"
 PORT="${PORT:-8080}"
 DATA_DIR="${DATA_DIR:-$(pwd)/data}"
