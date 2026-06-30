@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>安全分析报告 — {{ project_name }} {{ version_name }}</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: Arial, 'Microsoft YaHei', sans-serif;
+  background: #e8eaed;
+  color: #1a1a1a;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.page {
+  max-width: 1340px;
+  margin: 24px auto;
+  background: #fff;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.18);
+}
+
+/* ── Document Header ── */
+.doc-header {
+  background: #1a2744;
+  color: #fff;
+  padding: 22px 32px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.doc-title { font-size: 17px; font-weight: 700; letter-spacing: 0.3px; margin-bottom: 5px; }
+.doc-subtitle { font-size: 11px; color: rgba(255,255,255,0.55); letter-spacing: 1.2px; text-transform: uppercase; }
+.doc-ref { text-align: right; font-size: 11px; color: rgba(255,255,255,0.65); line-height: 2; }
+.doc-ref .refno { font-size: 13px; font-weight: 700; color: #fff; font-family: 'Courier New', monospace; letter-spacing: 0.5px; }
+
+/* ── Metadata band ── */
+.meta-band {
+  background: #f4f5f8;
+  border-bottom: 1px solid #d0d4dd;
+  padding: 12px 32px;
+}
+.meta-grid { display: grid; grid-template-columns: 80px 1fr 80px 1fr; gap: 6px 0; margin-bottom: 10px; }
+.ml { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #666; padding-right: 10px; display: flex; align-items: center; }
+.mv { font-size: 12px; color: #1a1a1a; padding-right: 24px; display: flex; align-items: center; }
+
+/* Artifact list */
+.artifact-row { display: flex; align-items: flex-start; gap: 10px; padding-top: 6px; border-top: 1px solid #dde0e8; }
+.artifact-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #666; white-space: nowrap; padding-top: 3px; min-width: 80px; }
+.artifact-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.artifact-tag {
+  font-family: 'Courier New', monospace; font-size: 11px;
+  background: #e8eaf6; color: #1c2860; padding: 2px 8px;
+  border-left: 3px solid #4a6090;
+}
+
+/* ── Risk Summary ── */
+.risk-band { padding: 16px 32px; border-bottom: 1px solid #d0d4dd; }
+.band-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #666; margin-bottom: 10px; }
+.risk-table { width: 100%; border-collapse: collapse; border: 1px solid #b0b8cc; }
+.risk-table th {
+  background: #1a2744; color: #fff;
+  padding: 8px 12px; text-align: center;
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px;
+  border: 1px solid #0f1b35;
+}
+.risk-table td {
+  padding: 10px 12px; text-align: center;
+  font-size: 22px; font-weight: 700;
+  border: 1px solid #c8ccd8;
+}
+.rt-total   { color: #1a2744; }
+.rt-error   { color: #a01010; }
+.rt-warning { color: #a04800; }
+.rt-style   { color: #00469a; }
+.rt-perf    { color: #005520; }
+.rt-info    { color: #555; }
+
+/* ── Body ── */
+.doc-body { padding: 20px 32px 32px; }
+
+/* ── Section heading ── */
+.sec-head {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 1.2px; color: #1a2744;
+  border-bottom: 2px solid #1a2744;
+  padding-bottom: 5px; margin-bottom: 14px; margin-top: 24px;
+}
+.sec-head:first-child { margin-top: 0; }
+
+/* ── Infra warning ── */
+.infra-box {
+  background: #fffce8; border: 1px solid #d4aa00;
+  border-left: 4px solid #d4aa00;
+  padding: 10px 14px; margin-bottom: 18px; font-size: 12px;
+}
+.infra-box strong { color: #7a5c00; display: block; margin-bottom: 5px; }
+.infra-box ul { padding-left: 16px; }
+.infra-box li { color: #5a4200; margin-bottom: 2px; }
+
+/* ── Filter bar ── */
+.filter-bar {
+  display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+  padding: 9px 12px; background: #f0f2f6;
+  border: 1px solid #cdd0da; margin-bottom: 10px; font-size: 12px;
+}
+.filter-bar label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #555; }
+.filter-bar select, .filter-bar input {
+  font-size: 12px; padding: 3px 7px; border: 1px solid #b8bcc8;
+  background: #fff; height: 26px;
+}
+.filter-bar input { width: 200px; }
+#fCount { font-size: 11px; color: #888; margin-left: 4px; }
+
+/* ── Findings table ── */
+.tbl-wrap { overflow-x: auto; }
+.ftbl { width: 100%; border-collapse: collapse; font-size: 12px; table-layout: fixed; border: 1px solid #c8ccd8; }
+.ftbl colgroup col.col-idx  { width: 38px; }
+.ftbl colgroup col.col-tool { width: 105px; }
+.ftbl colgroup col.col-sev  { width: 100px; }
+.ftbl colgroup col.col-path { width: 240px; }
+.ftbl colgroup col.col-line { width: 46px; }
+.ftbl colgroup col.col-rule { width: 145px; }
+.ftbl colgroup col.col-desc { width: auto; }
+
+/* Sticky header */
+.ftbl thead th {
+  position: sticky; top: 0; z-index: 5;
+  padding: 9px 10px; text-align: left;
+  background: #2a3a5c; color: #fff;
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px;
+  white-space: nowrap; overflow: hidden;
+  /* border-collapse+sticky: use box-shadow instead of border-bottom */
+  box-shadow: inset 0 -1px 0 #1a2744, 0 1px 0 #1a2744;
+  border-right: 1px solid #1a2744;
+}
+.ftbl thead th:first-child { border-left: 3px solid #1a2744; }
+
+.ftbl td {
+  padding: 8px 10px; border-bottom: 1px solid #e0e4ee;
+  border-right: 1px solid #eaecf2; vertical-align: top;
+}
+.ftbl td:first-child { border-left: 3px solid transparent; }
+.ftbl tbody tr:nth-child(even) td { background: #f7f8fc; }
+.ftbl tbody tr:hover td { background: #eef1f8; }
+
+/* Row severity accent */
+.ftbl tbody tr[data-sev="error"] td:first-child       { border-left-color: #c0392b; }
+.ftbl tbody tr[data-sev="warning"] td:first-child     { border-left-color: #d35400; }
+.ftbl tbody tr[data-sev="style"] td:first-child       { border-left-color: #2980b9; }
+.ftbl tbody tr[data-sev="performance"] td:first-child { border-left-color: #27ae60; }
+.ftbl tbody tr[data-sev="information"] td:first-child { border-left-color: #95a5a6; }
+
+/* Severity badges */
+.sev {
+  display: inline-block; padding: 2px 8px;
+  font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.5px; white-space: nowrap; border-radius: 2px;
+}
+.sev-error       { background: #c0392b; color: #fff; }
+.sev-warning     { background: #d35400; color: #fff; }
+.sev-style       { background: #2980b9; color: #fff; }
+.sev-performance { background: #27ae60; color: #fff; }
+.sev-information { background: #7f8c8d; color: #fff; }
+
+/* Tool tag */
+.tool {
+  display: inline-block; font-size: 10px; font-weight: 700;
+  padding: 2px 7px; border-left: 3px solid #2c3e6e;
+  background: #eef0f8; color: #2c3e6e; white-space: nowrap;
+}
+
+/* Code-style elements */
+.fp   { font-family: 'Courier New', Consolas, monospace; font-size: 11px; color: #1c3060; overflow-wrap: break-word; word-break: break-word; }
+.ln   { font-family: 'Courier New', monospace; color: #888; text-align: center; white-space: nowrap; }
+.rule { font-family: 'Courier New', monospace; font-size: 10px; background: #f0f0f0; border: 1px solid #d0d0d0; padding: 1px 5px; overflow-wrap: break-word; word-break: break-all; display: inline-block; max-width: 100%; }
+.ctx  {
+  font-family: 'Courier New', monospace; font-size: 10px; color: #555;
+  margin-top: 5px; white-space: pre-wrap; overflow-wrap: break-word;
+  background: #f4f5f8; border-left: 3px solid #b0b8d0; padding: 4px 8px;
+  /* strip leading/trailing blank lines visually */
+  display: block;
+}
+.idx  { color: #ccc; font-size: 11px; text-align: right; font-family: monospace; }
+
+.no-findings { padding: 24px; text-align: center; color: #888; background: #f7f8fb; border: 1px solid #d4d8e2; font-size: 12px; }
+
+/* ── Footer ── */
+.doc-footer {
+  background: #1a2744; color: rgba(255,255,255,0.55);
+  font-size: 10px; padding: 9px 32px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+
+/* ── Back to top button ── */
+.to-top {
+  position: fixed; bottom: 28px; right: 28px;
+  background: #1a2744; color: #fff;
+  border: none; padding: 8px 14px;
+  font-size: 12px; font-weight: 700; cursor: pointer;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+  display: none; z-index: 999;
+  letter-spacing: 0.3px;
+}
+.to-top:hover { background: #2a3a5c; }
+.to-top.visible { display: block; }
+
+@media print {
+  body { background: #fff; }
+  .page { box-shadow: none; margin: 0; max-width: 100%; }
+  .filter-bar { display: none; }
+  .to-top { display: none !important; }
+  .ftbl thead th { position: static; box-shadow: none; background: #2a3a5c !important; }
+  .ftbl tbody tr:hover td { background: inherit; }
+}
+</style>
+</head>
+<body>
+<div id="top"></div>
+<div class="page">
+
+  <!-- Header -->
+  <div class="doc-header">
+    <div>
+      <div class="doc-title">源代码安全静态分析报告</div>
+      <div class="doc-subtitle">Static Code Analysis Security Report</div>
+    </div>
+    <div class="doc-ref">
+      <div class="refno">FSC-CODE-{{ scan.id }}</div>
+      <div>生成日期 &nbsp;{{ scan.finished_at or '—' }}</div>
+      <div>文件密级 &nbsp;INTERNAL USE ONLY</div>
+    </div>
+  </div>
+
+  <!-- Metadata -->
+  <div class="meta-band">
+    <div class="meta-grid">
+      <div class="ml">项目</div>
+      <div class="mv">{{ project_name }}</div>
+      <div class="ml">版本</div>
+      <div class="mv">{{ version_name or '—' }}</div>
+      <div class="ml">适用标准</div>
+      <div class="mv">ISO/SAE 21434 道路车辆 — 网络安全工程</div>
+      <div class="ml">扫描工具组</div>
+      <div class="mv">cppcheck &nbsp;·&nbsp; flawfinder &nbsp;·&nbsp; detect-secrets &nbsp;(FSC Scanner v1.0.6)</div>
+    </div>
+    <div class="artifact-row">
+      <div class="artifact-label">分析文件</div>
+      <div class="artifact-list">
+        {% for a in all_artifacts %}
+        <span class="artifact-tag">{{ a.original_filename }}</span>
+        {% endfor %}
+        {% if not all_artifacts %}
+        <span class="artifact-tag">{{ artifact.original_filename }}</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Risk Summary -->
+  <div class="risk-band">
+    <div class="band-label">风险摘要 / Risk Summary</div>
+    <table class="risk-table">
+      <thead>
+        <tr>
+          <th>总计 / Total</th>
+          <th>错误 / Error</th>
+          <th>警告 / Warning</th>
+          <th>风格 / Style</th>
+          <th>性能 / Performance</th>
+          <th>信息 / Information</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="rt-total">{{ total }}</td>
+          <td class="rt-error">{{ counts.error }}</td>
+          <td class="rt-warning">{{ counts.warning }}</td>
+          <td class="rt-style">{{ counts.style }}</td>
+          <td class="rt-perf">{{ counts.performance }}</td>
+          <td class="rt-info">{{ counts.information }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Body -->
+  <div class="doc-body">
+
+    {% set infra = findings | selectattr('rule_id', 'in', ['tool_not_found', 'timeout', 'error']) | list %}
+    {% if infra %}
+    <div class="infra-box">
+      <strong>⚠ 扫描异常通知 — 以下工具未正常执行</strong>
+      <ul>{% for f in infra %}<li>[{{ f.tool }}] {{ f.message }}</li>{% endfor %}</ul>
+    </div>
+    {% endif %}
+
+    {% set real_findings = findings | rejectattr('rule_id', 'in', ['tool_not_found', 'timeout', 'error']) | list %}
+    <div class="sec-head">分析发现 / Findings &mdash; 共 {{ real_findings | length }} 条</div>
+
+    {% if real_findings %}
+    <div class="filter-bar">
+      <label>严重性</label>
+      <select id="fSev" onchange="applyFilter()">
+        <option value="">全部</option>
+        <option value="error">错误</option>
+        <option value="warning">警告</option>
+        <option value="style">风格</option>
+        <option value="performance">性能</option>
+        <option value="information">信息</option>
+      </select>
+      <label>工具</label>
+      <select id="fTool" onchange="applyFilter()">
+        <option value="">全部</option>
+        {% for tool in by_tool.keys() %}<option value="{{ tool }}">{{ tool }}</option>{% endfor %}
+      </select>
+      <label>搜索</label>
+      <input type="text" id="fSearch" placeholder="文件路径 / 规则编号 / 消息内容..." oninput="applyFilter()">
+      <span id="fCount"></span>
+    </div>
+    <div class="tbl-wrap">
+    <table class="ftbl" id="findingTable">
+      <colgroup>
+        <col class="col-idx"><col class="col-tool"><col class="col-sev">
+        <col class="col-path"><col class="col-line"><col class="col-rule"><col class="col-desc">
+      </colgroup>
+      <thead>
+        <tr>
+          <th style="text-align:center">#</th>
+          <th>工具 / Tool</th>
+          <th>严重性 / Severity</th>
+          <th>文件路径 / File Path</th>
+          <th style="text-align:center">行号</th>
+          <th>规则编号 / Rule</th>
+          <th>问题描述 / Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in real_findings %}
+        <tr data-sev="{{ f.severity }}" data-tool="{{ f.tool }}"
+            data-search="{{ f.file_path }}|{{ f.rule_id }}|{{ f.message }}">
+          <td class="idx">{{ loop.index }}</td>
+          <td><span class="tool">{{ f.tool }}</span></td>
+          <td><span class="sev sev-{{ f.severity }}">{{ f.severity }}</span></td>
+          <td class="fp">{{ f.file_path }}</td>
+          <td class="ln">{{ f.line_number if f.line_number else '—' }}</td>
+          <td><span class="rule">{{ f.rule_id }}</span></td>
+          <td>{{ f.message }}{% if f.context %}<span class="ctx">{{ f.context | trim }}</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% else %}
+    <div class="no-findings">本次扫描未发现代码安全问题。</div>
+    {% endif %}
+
+  </div>
+
+  <!-- Footer -->
+  <div class="doc-footer">
+    <div>FSC Scanner v1.0.6 &nbsp;·&nbsp; ISO/SAE 21434 汽车网络安全扫描工具</div>
+    <div>报告编号: FSC-CODE-{{ scan.id }} &nbsp;·&nbsp; 生成时间: {{ scan.finished_at or '—' }}</div>
+  </div>
+
+</div>
+
+<!-- Back to top -->
+<button class="to-top" id="toTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">▲ 返回顶部</button>
+
+<script>
+// Filter
+function applyFilter() {
+  const sev  = document.getElementById('fSev').value;
+  const tool = document.getElementById('fTool').value;
+  const q    = document.getElementById('fSearch').value.toLowerCase();
+  const rows = document.querySelectorAll('#findingTable tbody tr');
+  let vis = 0;
+  rows.forEach(r => {
+    const ok = (!sev  || r.dataset.sev  === sev)  &&
+               (!tool || r.dataset.tool === tool) &&
+               (!q   || r.dataset.search.toLowerCase().includes(q));
+    r.style.display = ok ? '' : 'none';
+    if (ok) vis++;
+  });
+  document.getElementById('fCount').textContent = `显示 ${vis} / ${rows.length}`;
+}
+applyFilter();
+
+// Back to top
+const btn = document.getElementById('toTop');
+window.addEventListener('scroll', () => {
+  btn.classList.toggle('visible', window.scrollY > 400);
+});
+</script>
+</body>
+</html>

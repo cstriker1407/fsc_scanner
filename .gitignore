@@ -1,0 +1,11 @@
+data/
+test_files/
+backend/static/
+frontend/node_modules/
+frontend/dist/
+__pycache__/
+*.pyc
+*.pyo
+.env
+*.db
+MISRA_C_2012.txt

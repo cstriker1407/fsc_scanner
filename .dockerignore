@@ -1,0 +1,16 @@
+**/__pycache__
+**/*.pyc
+**/*.pyo
+**/.pytest_cache
+**/node_modules
+frontend/dist
+# backend/static is included (pre-built frontend)
+*.bin
+*.elf
+*.zip
+data/
+.git
+.gitignore
+*.md
+scripts/
+test_files/
