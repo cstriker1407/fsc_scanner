@@ -19,6 +19,22 @@ It provides **source code static analysis** (with MISRA C 2012 support) and **fi
 
 ---
 
+## 界面预览 / Screenshots
+
+### 主页 / Dashboard
+
+![主页](picture/main.png)
+
+### 源代码安全静态分析报告 / Code Analysis Report
+
+![源码报告](picture/source.png)
+
+### 固件安全分析报告 / Firmware Analysis Report
+
+![固件报告](picture/firm.png)
+
+---
+
 ## 功能特性 / Features
 
 | 功能 / Feature | 说明 / Description |
